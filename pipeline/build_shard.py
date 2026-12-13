@@ -47,6 +47,14 @@ _FINAL_JOIN = re.compile("([क-ह])\u094d[ \u00a0]+([अ-औऋॠऌ])")
 def join_finals(text):
     return _FINAL_JOIN.sub(lambda m: m.group(1) + _MATRA.get(m.group(2), ""), text)
 
+# House rule (display only): a consonant-final word is written apart from a following consonant
+# ("पठेद् यस्तु"). The chant is the same as the joined form, so the join is swallowed before rendering.
+_FINAL_APART = re.compile("([क-ह])\u094d[ \u00a0]+(?=[क-ह])")
+
+
+def swallow_apart(text):
+    return _FINAL_APART.sub(lambda m: m.group(1) + "\u094d", text)
+
 
 # render.py resolves meters by bank key or wav stem; we emit wav stems (ASCII).
 BANK_STEMS = {v["wav"][:-4] for k, v in json.load(open(BANK, encoding="utf-8")).items()
@@ -428,6 +436,13 @@ def build(path, seed, gadya_max, group=None, collection="stotras", cache="out/ca
         ov = OVERRIDES.get(" | ".join(c["padas"])) or OVERRIDES.get(" | ".join(joined))   # rows may quote either form
         if ov: c["meter"], c["seed"] = ov; c["override"] = True
         c["key"] = render_key(c)             # hashed from the text as written, so turning the join on or off never invalidates a rendered clip
+        if JOIN_FINALS and c["no_sandhi"]:
+            swallowed = [swallow_apart(h) for h in c["padas"]]
+            if swallowed != c["padas"]:      # display-only spacing: reuse a clip rendered as written, else the joined form's clip
+                as_written = c["key"]
+                c["padas"], c["key"] = swallowed, render_key(dict(c, padas=swallowed))
+                if os.path.exists(f"{cache}/{as_written[:2]}/{as_written}.wav"): c["key"] = as_written
+            joined = [join_finals(swallow_apart(h)) for h in joined]
         c["padas"] = joined
         c["src"] = os.path.abspath(path)
         if part: c["part"] = list(part)

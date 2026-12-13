@@ -3,7 +3,7 @@
 Edit this file (not the scripts) to add or drop texts. Changes take effect on the next
 `pipeline/run.sh`: only verses whose text or meter changed are re-rendered (see build_shard).
 """
-from config import STOTRA_SANGRAHAH, PUJA_VIDHANAM, GITA, ADHYATMA, MAHABHARATAM
+from config import STOTRA_SANGRAHAH, PUJA_VIDHANAM, GITA, ADHYATMA, MAHABHARATAM, VALMIKI
 
 SOURCES = [  # (glob, collection, group) -- group replaces the parent folder as the id prefix
     (f"{STOTRA_SANGRAHAH}/stotras/**/*.tex", "stotras", None),
@@ -79,3 +79,6 @@ for _k, (_slug, _file) in enumerate(KANDAS, 1):
 _VIRATA = f"{MAHABHARATAM}/04-virāṭaparva.tex"
 PIECES += [(_VIRATA, "mahabharatam", "virata", f"adhyaya{n:02d}", dict(part=p, headings=True))
            for n, p in enumerate(_parts(_VIRATA, "chapter"), 1)]
+
+# Vālmīki Rāmāyaṇa: single sargas on request (Bāla-kāṇḍa 37, Kumārotpatti, recited in the Skanda-ṣaṣṭhī pūjā)
+PIECES += [(f"{VALMIKI}/1-BalaKanda/bala-kanda-sarga-037.tex", "valmiki", "valmiki", "1bala37", dict(headings=True))]

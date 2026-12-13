@@ -11,7 +11,7 @@ pipeline/youtube_blurbs.tsv (stotra id <TAB> text).
 import argparse, csv, glob, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import video                                               # noqa: E402  (also chdir()s to the repo)
-from config import STOTRA_SANGRAHAH, PUJA_VIDHANAM, GITA    # noqa: E402
+from config import STOTRA_SANGRAHAH, PUJA_VIDHANAM, GITA, VALMIKI    # noqa: E402
 from video import SL                                       # noqa: E402
 
 TITLE_MAX, DESC_MAX, TAGS_MAX = 100, 5000, 500
@@ -25,10 +25,11 @@ BLURBS = {r[0]: r[1] for r in (l.rstrip("\n").split("\t", 1) for l in
           open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "youtube_blurbs.tsv"), encoding="utf-8"))
           if len(r) == 2 and r[0] != "stotra"}   # hand-written introductions, one per text
 PLAYLISTS = {"stotras": "{deity} Stotram", "kathas": "Vrata Katha", "ekadashi": "Ekādaśī māhātmyam",
-             "gita": "Śrīmad Bhagavad Gītā (complete)", "gita-padma": "Gītā-māhātmyam (Padma Purāṇa)"}
+             "gita": "Śrīmad Bhagavad Gītā (complete)", "gita-padma": "Gītā-māhātmyam (Padma Purāṇa)", "valmiki": "Valmiki Ramayanam"}
 RIVERS = {"Narmada", "Ganga", "Yamuna", "Kaveri", "Godavari"}   # one "Nadi Stotram" playlist
-REPOS = {"stotras": ("stotra-sangrahah", STOTRA_SANGRAHAH), "gita": ("gita", GITA), "gita-padma": ("gita", GITA)}
-HASHTAG = {"stotras": "Stotra", "ekadashi": "Ekadashi", "gita": "BhagavadGita", "gita-padma": "BhagavadGita"}
+REPOS = {"stotras": ("stotra-sangrahah", STOTRA_SANGRAHAH), "gita": ("gita", GITA), "gita-padma": ("gita", GITA),
+         "valmiki": ("ValmikiRamayanam", os.path.dirname(VALMIKI))}
+HASHTAG = {"stotras": "Stotra", "ekadashi": "Ekadashi", "gita": "BhagavadGita", "gita-padma": "BhagavadGita", "valmiki": "Ramayana"}
 GITA_TAGS = ["Bhagavad Gita", "Gita", "Krishna", "Arjuna", "Gita chanting", "Sanskrit shlokas"]
 
 
@@ -120,7 +121,7 @@ def meta_for(stotra, shard):
     tags, n = [], 0
     for t in dict.fromkeys([en, T["title"], plain(T["rom"]), T["rom"], comp_en, plain(deity) if deity else "",
                             "Sanskrit", {"stotras": "stotra", "ekadashi": "Ekadashi", "gita": "Bhagavad Gita",
-                             "gita-padma": "Gita Mahatmya"}.get(coll, "vrata katha"),
+                             "gita-padma": "Gita Mahatmya", "valmiki": "Valmiki Ramayana"}.get(coll, "vrata katha"),
                             "Padma Purana" if coll in ("ekadashi", "gita-padma") else "", "Sanskrit chanting",
                             *(GITA_TAGS if coll.startswith("gita") else []),
                             "lyrics", "IAST"] +
@@ -136,6 +137,7 @@ def meta_for(stotra, shard):
     pls = [PLAYLISTS.get(coll, coll).format(deity=d).replace("Other Stotram", "Other Stotras") for d in names]   # one playlist per deity
     if "/shatanama/" in stotra: pls.append("Ashtottara Shatanama Stotram")
     if "/adhyatma-ramayana-stotras/" in stotra: pls.append("Adhyatma Ramayana Stotram")
+    if stotra.endswith("/sanksheparamayanam"): pls.append("Valmiki Ramayanam")
     playlist = " | ".join(pls)
     return dict(stotra=stotra, file=os.path.abspath(mp4), title=title, description=desc, tags=", ".join(tags),
                 playlist=playlist, category="Music", language="Sanskrit",
