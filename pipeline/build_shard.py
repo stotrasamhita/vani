@@ -192,6 +192,7 @@ def parse(tex, headings=False, zones=False):
     zones: \\dnsub/\\closesub/headings emit ('zone', None, [label]) markers (label '' = main text);
     verses inside a labelled zone (dhyāna, maṅgala) are unnumbered."""
     body = re.sub(r"(?<!\\)%.*", "", tex)                  # comments (incl. %12 verse tags)
+    body = re.sub(r"\\footnote(?:text)?(\[[^\]]*\])?\{[^{}]*\}", "", body)   # variant readings (इत्यपि पाठः): never recited
     count, sec, i, prose, zone = 0, 0, 0, [], ""
     tok = re.compile(r"\\([a-zA-Z]+)(\*?)|(?<!\\)\{")
 
